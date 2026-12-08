@@ -1,0 +1,66 @@
+.gloabl fizzbuzz
+.type fizzbuzz, %function
+fizzbuzz:
+  sub sp, sp, #16
+  str lr, [sp]
+  mov w3, #3
+  mov w4, #5
+divbythree:
+  udiv w1, w0, w3
+  mul w2, w1, w3
+  cmp w0, w2
+  cmp w0, w2
+  b.eq divbythreeandfivefromthree
+  b.ne divbyfive
+divbyfive:
+  udiv w1, w0, w3
+  mul w2, w1, w3
+  cmp w0, w2
+  b.eq divbythreeandfivefromfive
+  b.ne done
+divbythreeandfivefromthree:
+  udiv w1, w0, w3
+  mul w2, w1, w3
+  udiv w1, w1, w4
+  mul w2, w1, w4
+  cmp w0, w2
+  b.eq threeandfive
+  b.ne three
+divbythreeandfivefromfive:
+udiv w1, w0, w4
+  mul w2, w1, w4
+  udiv w1, w1, w3
+  mul w2, w1, w3
+  cmp w0, w2
+  b.eq threeandfive
+  b.ne five
+three:
+  mov x8, #64
+  mov w0, #1
+  ldr x1, =fizz
+  mov x2, #5
+  svc #0
+  b.al done
+five:
+mov x8, #64
+  mov w0, #1
+  ldr x1, =buzz
+  mov x2, #5
+  svc #0
+  b.al done
+threeandfive:
+mov x8, #64
+  mov w0, #1
+  ldr x1, =fb_string
+  mov x2, #5
+  svc #0
+done:
+  ldr lr, [sp]
+  add sp, sp, #16
+  ret
+.data
+prompt: .ascii "Insert your number here. Press -1 to exit out: \n"
+input: .ascii "XXX"
+fizz: .ascii "fizz\n"
+buzz: .ascii "buzz\n"
+fb_string: .ascii "fizzbuzz\n"
