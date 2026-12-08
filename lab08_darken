@@ -1,0 +1,20 @@
+.global darkenSIMD
+.type darkenSIMD, %function
+darkenSIMD:
+  sub sp, sp, #16
+  str lr, [sp]
+loop:
+  cmp w1, #0
+  b.le done
+  ld3 {v0.16B, v1.16B, v2.16B}, [x0]
+  USHR v0.16B, v0.16B, 1
+  USHR v1.16B, v1.16B, 1
+  USHR v1.16B, v1.16B, 1
+  st3 {v0.16B, v1.16B, v2.16B}, [x0]
+  add x0, x0, #48
+  sub w1, w1, #16
+  b.al loop
+done:
+  ldr lr, [sp]
+  add sp, sp, #16
+  ret
