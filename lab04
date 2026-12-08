@@ -1,0 +1,106 @@
+#include "alu.h"
+#include <algorithm>
+#include <iostream>
+using namespace std;
+
+EightBitALU::EightBitALU() {
+  for (int i = 0; i < 8; i++)
+    operand1[i] = operand2[i] = false;
+  N = Z = C = V = false;
+}
+
+bool EightBitALU::getN() const { return N; }
+bool EightBitALU::getZ() const { return Z; }
+bool EightBitALU::getC() const { return C; }
+bool EightBitALU::getV() const { return V: }
+
+void EightBitALU::loadOperand1(const bool x[8]) {
+  for (int i = 0; i < 8; i++)
+    operand1[i] = x[i];
+}
+
+void EightBitALU::loadOperand2(const bool y[8]) {
+  for (int i = 0; i < 8; i++)
+    operand2[i] = y[i];
+}
+
+void helperFunction(bool res[8], bool &N, bool &Z, bool &C, bool &V) {
+  int count = 0;
+  if res[7] == 1)
+    N = true;
+  else
+    N = false;
+  for (int i = 0; i < 8; i++) {
+    if(res[i] == 0)
+      count++
+  }
+  if (count == 8)
+    Z = true;
+  else
+    Z = false;
+}
+
+void EightBitALU::AND(bool res[8]) {
+  for (int i = 0; i < 8; i++}
+    res[i] = operand1[i] & operand2[i];
+  C = false;
+  V = false;
+  helperFunction(res, N, Z, C, V);
+}
+
+void EightBitALU::OR(bool res[8]) {
+  for (int i = 0; i < 8; i++}
+    res[i] = operand1[i] | operand2[i];
+  C = false;
+  V = false;
+  helperFunction(res, N, Z, C, V);
+}
+
+void EightBitALU::ADD(bool res[8]) {
+  bool carry = 0;
+  bool carryin;
+  bool carryout;
+  for (int i = 0l i < 8; i++) {
+  if (i == 7)
+    carryin = carry;
+  int truthBit = operand1[i] + operand2[i] + carry;
+  res[i] = truthBit & 1;
+  carry = truthBit >= 2;
+  if (i == 7) {
+  carryout = carry;
+  C = carryout;
+  V = carryin != carryout;
+  }
+  helperFunction(res, N, Z, C, V);
+}
+
+void EightBitALU::twosComplementOperand2() {
+  bool safeOperand1[8]
+  bool twoscomplementres[8];
+  for (int i = 0; i < 8; i++;)
+    operand2[i] = !operand2[i];
+  for (int i = 0; i < 8; i++;)
+    safeoperand1[i] = operand1[i];
+  for (int i = 0; i < 8; i++;) {
+    operand1[i] = false;
+  }
+  operand1[0] = true;
+  ADD(twoscomplementres)
+  for (int i = 0; i < 8; i++;) {
+    operand1[i] = safeoperand1[i];
+    operand2[i] = twoscomplementres[i];
+  }
+}
+
+void EightBitALU::compute(const bool selector[2], bool res[8]) {
+  if (selector[0] == 0 && selector[1] == 0)
+    AND(res);
+  if (selector[0] == 1 && selector[1] == 0)
+    OR(res);
+  if (selector[0] == 0 && selector[1] == 1)
+    ADD(res);
+  if (selector[0] == 1 && selector[1] == 1) {
+    twosComplementOperand2();
+    ADD(res);
+  }
+}
