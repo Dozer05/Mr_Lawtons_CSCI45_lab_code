@@ -1,0 +1,17 @@
+.global main
+.type main, %function
+main:
+  sub sp, sp, #16
+  str lr, [sp]
+  mov x8, #174
+  svc #0
+  mov w1, w0
+  ldr x0, =printint
+  bl printf
+
+  mov w0, #0
+  ldr lr, [sp]
+  add sp, sp, #16
+  ret
+.data
+printint: .asciz "%u\n"
