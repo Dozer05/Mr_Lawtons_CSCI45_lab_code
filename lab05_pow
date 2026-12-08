@@ -1,0 +1,39 @@
+.global main
+.type main, %function
+main:
+  sub sp, sp, #16
+  str lr, [sp]
+  ldr x0, =int_scanf
+  add x1, xp, #8
+  add x2, sp, #12
+  bl scanf
+
+  ldr w0, [sp, #8]
+  ldr w1, [sp, #12]
+  bl pow
+
+  mov w1, w0
+  ldr x0, =int_printf
+  bl printf
+  mov w0, #0
+  ldr lr, [sp]
+  add sp, sp, #16
+  ret
+
+.global pow
+.type pow, %function
+pow:
+  cmp w1, #0
+  b.ne recursive_pow
+  mov w0, #1
+  b.al recursive_end
+recursive_pow:
+  mov w19, w1
+  sub w1, w1, #1
+  bl pow
+  mul w0, w19, w1
+recusive_end:
+  ret
+.data
+int_scanf: .asciz "%d %d"
+int_printf: .asciz "%d\n"
