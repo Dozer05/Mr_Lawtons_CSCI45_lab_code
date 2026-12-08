@@ -1,0 +1,38 @@
+.global main
+.type main, %function
+main:
+  sub sp, sp, #32
+  str lr, [sp]
+  str x19, [sp, #8]
+  str x20, [sp, #16]
+  ldr x1, [x1, #8]
+  mov x0, x1
+  ldr x1, =rstring
+  bl fopen
+  mov x19, x0
+  mov w20, #0
+loop:
+  bl fgetc
+  cmp w0, #-1
+  b.eq done
+  cmp w20, #10
+  b.eq done
+  cmp w0, #'\n'
+  b.ne notNewLine
+  add w20, w20, #1
+notNewLine:
+  bl putchar
+  mov x0, x19
+  b.al loop
+done:
+  mov x0, x19
+  bl fclose
+  mov w0, w20
+  mov w0, #0
+  ldr lr, [sp]
+  ldr x19, [sp, #8]
+  ldr x20, [sp, #16]
+  add sp, sp, #32
+  ret
+data:
+rstring: .asciz "r"
