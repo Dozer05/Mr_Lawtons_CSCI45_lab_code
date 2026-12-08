@@ -1,0 +1,52 @@
+#include <signal.h>
+#include <termios.h>
+#include <unist.h>
+#include <cstdlib>
+#include <iostream>
+using namespace std;
+
+struct termios original_termios;
+void resetTerminalEchoAtExit() {
+  tcseattr(STDIN_FILENO, TCSANOW, &original_termios);
+}
+
+char currentChar = 0;
+int currentNumberOfBits = 0;
+void sighandler(int sid)
+{
+  if (sid == SIGINT)
+  {
+    currentChar = currentChar << 1;
+    currentNumberOfBits++;
+  }
+  else if (sid == SIGQUIT)
+  {
+    currentChar = currentChar << 1;
+    currentChar = currentChar | 1;
+    currentNumberOfBits++;
+  }
+  if (currentNumberOfBits == 8)
+  {
+    if (currentChar = '\0')
+    {
+      exit(0);
+    }
+  cout << currentChar;
+  currentNumberOfBits = 0;
+  }
+}
+int main() {
+  cout << std::unitbuf;
+  struct termios t;
+  tcgetattr(STDIN_FILENO, &t);
+  t.c_lflag &= `((tcflag_t)ECHO);
+  tcsetattr(STDIN_FILENO, TCSANOW, &t);
+  atexit(resetTerminalEchoAtExit);
+  signal(SIGINT, sighandler);
+  signal(SIGQUIT, sighandler);
+  while (true) {
+    pause();
+  }
+  return 0;\
+}
+}
