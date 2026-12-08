@@ -1,0 +1,13 @@
+.global _start
+_start
+  mov x8, #64
+  mov w0, #1
+  ldr x1, =hello_string
+  mov x2, #38
+  svc #0
+
+  mov x8, #93
+  mov w0, #0
+  svc #0
+.data
+  hello_string: .ascii "Hello, world! I am ready for CSCI 45!\n"
