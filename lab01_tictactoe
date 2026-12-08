@@ -1,1 +1,49 @@
+.global _start
+_start:
+  mov x8, #64
+  mov w0, #1
+  ldr x1, =prompt
+  mov x2, #34
+  svc #0
 
+  mov x8, #63
+  mov w0, #0
+  ldr x1, =board_piece
+  mov x2, #4
+  svc #0
+
+  ldrb w2, [x1]
+  ldrb w2, [x1, #1]
+  ldrb w2, [x1, #2]
+  cmp w2, w3
+  b.eq compairnextinput
+  b.ne cats_game
+compairnextinput:
+  cmp w3, w4
+  b.eq won
+  b.ne cats_game
+won:
+  mov x8 #64
+  mov w0, #1
+  ldr x1, =board_piece
+  ldrb w2, [x1]
+  ldr x1, =winner
+  strb w2, [x1]
+  mov x2, #2
+  svc #0
+  b.al done
+cats_game:
+  mov x8, #64
+  mov w0, #1
+  ldr x1, =tie
+  mov x2, #2
+  svc #0
+done:
+  mov w0, #0
+  mov x8, #93
+  svc #0
+.data
+prompt: .ascii "Enter a row, column, or diagonal:\n"
+board_piece: .ascii "???\n"
+winner: .ascii "?\n"
+tie: .ascii "?\n"
