@@ -1,0 +1,40 @@
+.global grayFP
+.type grayFP, %function
+grayFP:
+  sub sp, sp, #16
+  str lr, [sp]
+loop:
+  cmp w1, #0
+  b.le done
+  ldrb w2, [x0] //blue
+  ldrb w3, [x0, #1] //green
+  ldrb w4, [x0, #2] //red
+  ucvtf d0, w2 //blue in d register
+  ucvtf d1, w3 //green in d register
+  ucvtf d2, w4 //red in d register
+  ldr x5, =blueoffset
+  ldr d3, [x5]
+  ldr x5, =greenoffset
+  ldr d4, [x5]
+  ldr x5, =redoffset
+  ldr d5, [x5]
+  fmul d0, d0, d3
+  fmul d1, d1, d4
+  fmul d2, d2, d5
+  fadd d0, d0, d1
+  fadd d0, d0, d2
+  fcvtau w2, d0
+  strb w2, [x0]
+  strb w2, [x0, #1]
+  strb w2, [x0, #2]
+  add x0, x0, #3
+  add w1, w1, #1
+  b.al
+done:
+  ldr lr, [sp]
+  add sp, sp, #16
+  ret
+data:
+blueoffset: .double 0.722
+greenoffset: .double 0.7152
+redoffset: .double 0.2126
