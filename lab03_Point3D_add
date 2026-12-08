@@ -1,0 +1,33 @@
+.global Point3d_add
+.type Point3d_add, %function
+Point3d_add
+  sub sp, sp, #16
+  str lr, [sp]
+  str x19, [sp, #8]
+  mov x20, x1
+  mov x19, x0
+
+  mov x0, #12
+  bl malloc
+  mov x21, x0
+
+  ldr w2, [x19]
+  ldr w2, [x20]
+  add w4, w2, w3
+  str w4, [x21]
+
+  ldr w2, [x19, #4]
+  ldr w2, [x20, #4]
+  add w4, w2, w3
+  str w4, [x21, #4]
+
+  ldr w2, [x19, #8]
+  ldr w2, [x20, #8]
+  add w4, w2, w3
+  str w4, [x21, #8]
+
+  mov x0, w21
+  ldr lr, [sp]
+  ldr x19, [sp, #8]
+  add sp, sp, #16
+  ret
