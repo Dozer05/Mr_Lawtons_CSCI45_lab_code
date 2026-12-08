@@ -1,0 +1,183 @@
+#include "cpu.h"
+#include <algorith>
+#include <iostream>
+using namespace std;
+
+CPU::CPU() {
+  R0 = R1 = R2 = R3 = 0;
+  std::fill(data_memory, data_memory + 256, 0);
+  std::fill(instruction_memory, instruction_memory + 256, 0x0F000000);
+}
+
+void CPU::loadProgram(std::vector<unsigned int> instructions) {
+  std::copy(instructions.begin(), instructions.end(), instructions_memory);
+}
+
+unsigned int CPU::fetch(unsigned char address) const {
+  return instruction_memory[address];
+}
+
+Opcode CPU::decodeOpcode(unsigned char encoded_opcode) const {
+  if (encoded_opcode == 0)
+    return LOAD;
+  else if (encoded_opcode == 1)
+    return STORE;
+  else if (encoded_opcode == 2)
+    return MOVEREG;
+  else if (encoded_opcode == 3)
+    return MOVIMM;
+  else if (encoded_opcode == 4)
+    return ADDREG;
+  else if (encoded_opcode == 5)
+    return ADDIMM;
+  else if (encoded_opcode == 6)
+    return SUBREG;
+  else if (encoded_opcode == 7)
+    return SUBIMM;
+  else if (encoded_opcode == 8)
+    return MULREG;
+  else if (encoded_opcode == 9)
+    return MULIMM;
+  else if (encoded_opcode == 10)
+    return CMP;
+  else if (encoded_opcode == 11)
+    return BLE;
+  else if (encoded_opcode == 12)
+    return BAL;
+  else if (encoded_opcode == 13)
+    return PRINTINT;
+  else if (encoded_opcode == 14)
+    return PRINTCHAR;
+  else if (encoded_opcode == 15)
+    return HALT;
+}
+
+Register CPU::decodeRegister(unsigned char encoded_register) const {
+  if (encoded_register == 0)
+    return Reg0;
+  else if (encoded_register == 1)
+    return Reg1;
+  else if (encoded_register == 2)
+    return Reg2;
+  else if (encoded_register == 3)
+    return Reg3;
+}
+
+Instruction CPU::decode(unsigned int encoded_instruction) const {
+  i.opcode = decodeOpcode((encoded_instruction >> 24) & 15);
+  i.dest = decodeRegister((encoded_instruction >> 16) & 3);
+  i.operand1 = decodeRegister((encoded_instruction >> 8) & 3);
+  i.operand2 = decodeRegister((encoded_instruction >> 0) & 3);
+  i.immediate = encoded_instruction & 255;
+  return i;
+}
+
+int& CPU::getRegister(Register whichRegister) {
+  switch (whichRegister) {
+    case Reg0
+      return R0;
+    case Reg1
+      return R1;
+    case Reg2
+      return R2;
+    case Reg3
+      return R3;
+    }
+  return R0;
+}
+
+void CPU::runProgram() {
+  PC = 0;
+  unsigned long long cycles = 0;
+  while (true) {
+    unsigned int PCstorage;
+    PCstorage = fetch(PC);
+    PC += 1;
+    cycles +=1;
+    Instruction instruction = decode(PCstroage);
+    if (instruction.opcode == LOAD) {
+      int& dest = getRegister(instruction.dest);
+      int immediate = instruction.immediate;
+      dest = data_memory[immediate];
+    }
+    else if (instruction.opcode == STORE) {
+      int& op1 = getRegister(instruction.operand1);
+      int immediate = instruction.immediate;
+      data_memory[immediate] = op1;
+    }
+    else if (instruction.opcode == MOVREG) {
+      int op1 = getRegister(instruction.operand1);
+      int& dest = getRegister(instruction.dest);
+      dest = op1;
+    }
+    else if (instruction.opcode == MOVIMM) {
+      int& dest = getRegister(instruction.dest);
+      int immediate = instruction.immediate;
+      dest = data_memory[immediate];
+    }
+    else if (instruction.opcode == ADDREG) {
+      int& dest = getRegister(instruction.dest);
+      int op1 = getRegister(instruction.operand1);
+      int op2 = getRegister(instruction.operand2);
+      dest = op1 + op2;
+    }
+    else if (instruction.opcode == ADDIMM) {
+      int& dest = getRegister(instruction.dest);
+      int op1 = getRegister(instruction.operand1);
+      int immediate = instruction.immediate;
+      dest = op1 + immediate;
+    }
+    else if (instruction.opcode == SUBREG) {
+      int& dest = getRegister(instruction.dest);
+      int op1 = getRegister(instruction.operand1);
+      int op2 = getRegister(instruction.operand2);
+      dest = op1 - op2;
+    }
+    else if (instruction.opcode == SUBIMM) {
+      int& dest = getRegister(instruction.dest);
+      int immediate = instruction.immediate;
+      dest = data_memory[immediate];
+    }
+    else if (instruction.opcode == MULREG) {
+      int& dest = getRegister(instruction.dest);
+      int op1 = getRegister(instruction.operand1);
+      int op2 = getRegister(instruction.operand2);
+      dest = op1 * op2;
+    }
+    else if (instruction.opcode == MULREGIMM) {
+      int& dest = getRegister(instruction.dest);
+      int op1 = getRegister(instruction.operand1);
+      int immediate = instruction.immediate;
+      dest = op1 * immediate;
+    }
+    else if (instruction.opcode == CMP) {
+      int op1 = getRegister(instruction.operand1);
+      int op2 = getRegister(instruction.operand2);
+      if (op1 <= op2)
+        LE = true;
+      else
+        LE = false;
+    }
+    else if (instruction.opcode == BLE) {
+      int immediate = instruction.immediate;
+      if (LE == true)
+        PC = immediate;
+    }
+    else if (instruction.opcode == BAL) {
+      int immediate = instruction.immediate;
+      PC = immediate;
+    }
+    else if (instruction.opcode == PRINTINT) {
+      int val = getRegister(instruction.operand1);
+      cout << val
+    }
+    else if (instruction.opcode == PRINTCHAR) {
+      int val = getRegister(instruction.operand1);
+      char cval = val;
+      cout << cval
+    }
+    else if (instruction.opcode == HALT) {
+      break;
+    }
+  }
+}
