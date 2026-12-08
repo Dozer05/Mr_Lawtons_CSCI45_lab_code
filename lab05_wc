@@ -1,0 +1,39 @@
+//does not get full points. Go to README for additional information
+.gloabl main
+.type main, %function
+main:
+  sub sp, sp, #32
+  str lr, [sp]
+  str x19, [sp, #24]
+  str x20, [sp, #16]
+  mov x19 #0 //length
+  mov x20, #0 //state
+
+loop:
+  bl getchar
+  cmp w0, #-1
+  b.eq done
+  cmp w0, #0x20
+  b.eq is_space
+  cmp w0, #0x0A
+  b.eq is_space
+  cmp w0, #0x09
+  b.eq is_space
+  cmp x20, #0
+  mov x20, #1
+  add x19, x19, #1
+is_space:
+  mov x20, #0
+  b.al loop
+done 
+  mov x1, x19
+  ldr x0, =printint
+  bl printf
+  ldr x19, [sp, #24]
+  ldr x20, [sp, 16]
+  ldr lr, [sp]
+  add sp, sp, #32
+  mov w0, #0
+  ret
+.data:
+printint: .asciz "%d\n"
